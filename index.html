@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ludo Champ</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#101827;
+ color:white;
+ font-family:Arial;
+ text-align:center;
+}
+h1{color:#ffd43b;margin:18px}
+#board{
+ width:94vw;
+ max-width:430px;
+ height:430px;
+ margin:20px auto;
+ background:#f5f5f5;
+ border:8px solid white;
+ border-radius:18px;
+ position:relative;
+ overflow:hidden;
+}
+.center{
+ position:absolute;
+ width:110px;height:110px;
+ top:50%;left:50%;
+ transform:translate(-50%,-50%);
+ background:conic-gradient(red 0 25%,blue 25% 50%,green 50% 75%,orange 75%);
+ clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+}
+.home{
+ position:absolute;
+ width:38%;height:38%;
+ border-radius:12px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:10px;
+}
+.red{background:#ed4444;top:2%;left:2%}
+.green{background:#24a45a;top:2%;right:2%}
+.yellow{background:#f5c52c;bottom:2%;left:2%}
+.blue{background:#3685ed;bottom:2%;right:2%}
+.token{
+ width:34px;height:34px;
+ border:4px solid white;
+ border-radius:50%;
+ background:inherit;
+ cursor:pointer;
+}
+#info{font-size:20px;margin:15px}
+button{
+ padding:13px 24px;
+ border:0;
+ border-radius:12px;
+ font-size:18px;
+ font-weight:bold;
+ background:#ffd43b;
+ color:#222;
+ cursor:pointer;
+}
+#dice{font-size:48px;margin:10px}
+#message{color:#ffd43b;min-height:28px}
+</style>
+</head>
+<body>
+
+<h1>🎲 LUDO CHAMP</h1>
+<div id="info">Red Player की बारी</div>
+
+<div id="board">
+ <div class="home red" id="red">
+  <button class="token" onclick="move(0)"></button>
+  <button class="token" onclick="move(1)"></button>
+  <button class="token" onclick="move(2)"></button>
+  <button class="token" onclick="move(3)"></button>
+ </div>
+
+ <div class="home green" id="green">
+  <button class="token" onclick="move(0)"></button>
+  <button class="token" onclick="move(1)"></button>
+  <button class="token" onclick="move(2)"></button>
+  <button class="token" onclick="move(3)"></button>
+ </div>
+
+ <div class="home yellow" id="yellow">
+  <button class="token" onclick="move(0)"></button>
+  <button class="token" onclick="move(1)"></button>
+  <button class="token" onclick="move(2)"></button>
+  <button class="token" onclick="move(3)"></button>
+ </div>
+
+ <div class="home blue" id="blue">
+  <button class="token" onclick="move(0)"></button>
+  <button class="token" onclick="move(1)"></button>
+  <button class="token" onclick="move(2)"></button>
+  <button class="token" onclick="move(3)"></button>
+ </div>
+
+ <div class="center"></div>
+</div>
+
+<div id="dice">🎲</div>
+<button onclick="rollDice()">ROLL DICE</button>
+<p id="message">पासा फेंकिए और खेल शुरू कीजिए!</p>
+
+<script>
+const players=["red","green","yellow","blue"];
+let turn=0;
+let dice=0;
+let rolled=false;
+
+let tokens=players.map(()=>[-1,-1,-1,-1]);
+
+function update(){
+ document.getElementById("info").innerText=
+ players[turn].toUpperCase()+" PLAYER की बारी";
+
+ players.forEach((p,i)=>{
+  let btns=document.querySelectorAll("#"+p+" .token");
+  btns.forEach((b,j)=>{
+   b.style.background=p;
+   b.style.borderColor="white";
+   b.innerText=tokens[i][j]===57?"🏆":"";
+   b.style.opacity=tokens[i][j]===-1?"0.55":"1";
+  });
+ });
+}
+
+function rollDice(){
+ if(rolled)return;
+ dice=Math.floor(Math.random()*6)+1;
+ document.getElementById("dice").innerText=
+ ["","⚀","⚁","⚂","⚃","⚄","⚅"][dice];
+ document.getElementById("message").innerText=
+ "आपको "+dice+" मिला! अपना गोटी चुनिए।";
+ rolled=true;
+}
+
+function move(n){
+ if(!rolled){
+  document.getElementById("message").innerText=
+  "पहले पासा फेंकिए!";
+  return;
+ }
+
+ let t=tokens[turn][n];
+
+ if(t===57){
+  document.getElementById("message").innerText="यह गोटी घर पहुँच चुकी है!";
+  return;
+ }
+
+ if(t===-1 && dice!==6){
+  document.getElementById("message").innerText="गोटी निकालने के लिए 6 चाहिए!";
+  return;
+ }
+
+ if(t===-1){
+  tokens[turn][n]=0;
+ }else{
+  if(t+dice>57){
+   document.getElementById("message").innerText="घर पहुँचने के लिए सही नंबर चाहिए!";
+   return;
+  }
+  tokens[turn][n]=t+dice;
+ }
+
+ if(tokens[turn][n]===57){
+  document.getElementById("message").innerText="🏆 गोटी घर पहुँच गई!";
+ }else{
+  document.getElementById("message").innerText="अच्छी चाल!";
+ }
+
+ rolled=false;
+
+ if(dice!==6 && tokens[turn].every(x=>x!==57)){
+  turn=(turn+1)%4;
+ }
+
+ if(tokens[turn].every(x=>x===57)){
+  document.getElementById("message").innerText=
+  "🏆 "+players[turn].toUpperCase()+" WINNER!";
+ }
+
+ update();
+}
+
+update();
+</script>
+</body>
+</html>
